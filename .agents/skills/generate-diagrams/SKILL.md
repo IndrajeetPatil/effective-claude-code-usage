@@ -5,7 +5,7 @@ description: >
   (matplotlib, Inter and JetBrains Mono, Claude Code docs style): when to reuse
   a docs illustration instead, legibility and sizing rules, box and label
   helpers, colour constants, and the pre-commit checklist. Use before adding,
-  editing or regenerating any diagram.
+  editing, or regenerating any diagram.
 ---
 
 # Generate diagrams
@@ -31,15 +31,19 @@ the WebP that `index.qmd` references. Regenerate with
 ## Legibility rules
 
 - **No in-image titles.** The slide heading is the title.
+
 - **Design for the slide's width.** A diagram grows to fill the height the
   slide leaves free, but stays width-bound. Use `w=12` and `h` of about 3–4.5
   (roughly 2.7:1 to 4:1) and avoid empty bands inside the figure, which waste
   that height.
+
 - **Font sizes.** Box labels 17–21 pt, sub-labels and annotations 14–17 pt.
   Nothing smaller than 14 pt.
+
 - **Boxes.** Use `box(ax, x, y, w, h, col, label, sub=..., mono=...)`: pastel
   fill from `FILL[col]`, accent outline, dark semibold label, muted sub-label.
   Leave at least 0.3 units between boxes joined by an arrow.
+
 - **Labels own their space.** `heading()` (uppercase eyebrow) and `lbl()` sit
   in their own band, never on top of an arrow or box.
 
@@ -54,12 +58,14 @@ CLAY=#D97757  GRN=#6E9E6E  BLU=#6A8FBF  AMB=#D4A24C  PUR=#9C86C4  RED=#D07A70  G
 
 Box text is always `TXT` or `MUT`, never an accent colour, so it keeps WCAG
 AA contrast on the pastel fills. Coloured annotation text uses the darker ink
-values already in the script (`#A3482A`, `#2F5C8F`, `#3F6B3F`, `#A83A2E`).
+values (`#A3482A`, `#2F5C8F`, `#3F6B3F`, and `#A83A2E`) from `style.css` and
+`media/generate_diagrams.py`.
 
-## Checklist before committing a diagram
+## Verification
 
-- [ ] No docs illustration already covers the idea
-- [ ] No text overlaps a box edge, arrow, or other text
-- [ ] Every arrowhead is visible
-- [ ] The WebP is visually inspected, and so is the rendered slide
-- [ ] The slide's `fig-alt` text describes the new content
+Before committing a diagram, inspect each generated `.webp` and the rendered
+slide:
+
+- No text overlaps a box edge, arrow, or other text.
+- Every arrowhead is visible.
+- The slide's `fig-alt` text describes the new content.
