@@ -1,6 +1,6 @@
 # Effective Claude Code Usage
 
-[![Build and Deploy Presentation](https://github.com/IndrajeetPatil/effective-claude-code-usage/actions/workflows/build-presentation.yaml/badge.svg)](https://github.com/IndrajeetPatil/effective-claude-code-usage/actions/workflows/build-presentation.yaml)
+[![Build and Deploy Presentation](https://github.com/IndrajeetPatil/effective-claude-code-usage/actions/workflows/build-presentation-python.yaml/badge.svg)](https://github.com/IndrajeetPatil/effective-claude-code-usage/actions/workflows/build-presentation-python.yaml)
 
 Slides with practical advice for getting reliable work out of [Claude Code](https://code.claude.com/docs/en/overview): tell it what it can't see, give it a check to run, enforce the rules that can't bend, and change a default only when it costs too much. The deck then covers steering a session, unattended runs, and advice you can stop following.
 
