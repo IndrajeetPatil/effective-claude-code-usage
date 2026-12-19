@@ -36,7 +36,15 @@ format:
 execute:
   echo: true
   eval: false
-keywords: ["claude-code", "ai-agents", "cli", "anthropic", "software-engineering", "best-practices", "hooks", "skills"]
+keywords:
+  - "claude-code"
+  - "ai-agents"
+  - "cli"
+  - "anthropic"
+  - "software-engineering"
+  - "best-practices"
+  - "hooks"
+  - "skills"
 description-meta: "Practical advice for getting reliable work out of Claude Code: tell it what it cannot see, give it a check to run, enforce the rules that cannot bend, change defaults only when they cost too much, and steer the session."
 license: "CC0 1.0 Universal"
 title: "Effective Claude Code Usage"
