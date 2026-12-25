@@ -26,4 +26,4 @@ dependencies = [
 dev = ["matplotlib>=3.11.2"]
 
 [tool.uv]
-required-version = ">=0.13.13"
+required-version = ">=0.14.0"
