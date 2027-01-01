@@ -53,7 +53,7 @@ title-slide-attributes:
   data-visibility: hidden
 pagetitle: "Effective Claude Code Usage"
 author-meta: "Indrajeet Patil"
-date-meta: "2026-11-22"
+date-meta: "2027-01-01"
 lang: "en"
 dir: "ltr"
 image: "media/social-media-card.png"
@@ -84,7 +84,7 @@ Welcome. This talk is not a tour of Claude Code's features. It is about the smal
 ![](media/diag-01-failure-modes.webp){.diagram fig-alt="Four symptoms mapped to fixes. Built the wrong thing, or rediscovers the same fact every session: tell Claude what it can't see. Said it was done and it wasn't: give Claude a check to run. Did a never, or skipped an always: enforce rules with no exceptions. Got it right but cost too much time, tokens, or prompts: change a default."}
 
 ::: {.source}
-Source: [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) · checked against v2.1.330
+Source: [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) · checked against v2.1.358
 :::
 
 ::: {.notes}
@@ -399,7 +399,7 @@ Every instruction is one of two kinds. Prompts, the instructions file, and skill
 ```
 
 ::: {.card-subtle .card-compact}
-Deny rules hold in every permission mode and also catch `cat .env`. They match tool calls, not intent: a script that opens the file slips through, so pair them with `/sandbox`.
+Deny rules hold in every permission mode and also catch `cat .env`. They match tool calls, not intent: a script that opens the file slips through. `/sandbox` in strict mode catches such mistakes; only a container or VM stops hostile code.
 :::
 
 :::
@@ -412,14 +412,14 @@ Deny rules hold in every permission mode and also catch `cat .env`. They match t
     "PostToolUse": [{
       "matcher": "Edit|Write",
       "hooks": [{ "type": "command",
-        "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write \"$f\"" }]
+        "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write -u \"$f\"" }]
     }]
   }
 }
 ```
 
 ::: {.card-subtle .card-compact}
-Claude doesn't have to remember it. A `PreToolUse` guard that crashes or times out lets the tool run unless it sets `"onFailure": "block"`.
+Claude doesn't have to remember it. Set `"onFailure": "block"` on a `PreToolUse` guard; otherwise a crash or timeout lets the tool run.
 :::
 
 :::
@@ -427,11 +427,11 @@ Claude doesn't have to remember it. A `PreToolUse` guard that crashes or times o
 ::::
 
 ::: {.source}
-Sources: [Permissions](https://code.claude.com/docs/en/permissions) · [Hooks guide](https://code.claude.com/docs/en/hooks-guide) · [Hook failures](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) · [Sandboxing](https://code.claude.com/docs/en/sandboxing)
+Sources: [Permissions](https://code.claude.com/docs/en/permissions) · [Hooks guide](https://code.claude.com/docs/en/hooks-guide) · [Hook failures](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) · [Sandboxing](https://code.claude.com/docs/en/sandboxing) · [Strict sandbox mode](https://code.claude.com/docs/en/sandbox-setup#turn-off-the-retry-with-strict-sandbox-mode)
 :::
 
 ::: {.notes}
-On the left, never reading secrets becomes a deny rule. It applies in every permission mode, and Claude Code also recognises common shell commands that read files. Rules match tool calls rather than intent, so for security, add the operating-system sandbox. On the right, always formatting becomes a hook that runs after every edit. By default, a hook that crashes or times out lets the action go ahead, so a pre-tool-use hook that guards a rule should set on-failure to block. That setting cannot undo a tool that already ran, and it does not apply to Stop hooks. You do not have to write these yourself: asking Claude to write a hook that blocks edits to a folder works. Keep the enforced set small, because each rule needs maintenance.
+On the left, never reading secrets becomes a deny rule. It applies in every permission mode, and Claude Code also recognises common shell commands that read files. Rules match tool calls rather than intent, so a script can still open the file. The operating-system sandbox catches that kind of mistake, but turn on its strict mode, because otherwise Claude can ask to rerun a blocked command outside it, and auto mode may approve that without asking you. Even then, the sandbox is a guard against accidents, not a security boundary. For code you don't trust, use a container or a virtual machine. On the right, always formatting becomes a hook that runs after every edit. By default, a hook that crashes or times out lets the action go ahead, so a pre-tool-use hook that guards a rule should set on-failure to block. That setting cannot undo a tool that already ran, and it does not apply to Stop hooks. You do not have to write these yourself: asking Claude to write a hook that blocks edits to a folder works. Keep the enforced set small, because each rule needs maintenance.
 :::
 
 # Change a default when it costs too much {data-eyebrow="Part 4"}
@@ -448,7 +448,7 @@ The fourth fix is about cost. When a session uses too much time, too many tokens
 
 ## Permission mode: both ends have a cost {data-eyebrow="Part 4 · Defaults"}
 
-![](media/diag-08-permissions.webp){.diagram fig-alt="A permission spectrum. Manual: you approve every non-read action, which leads to prompt fatigue. Auto, the default: a classifier blocks risky actions. Bypass: approves everything not denied; disposable containers only. Below: deny rules and the sandbox hold in every mode."}
+![](media/diag-08-permissions.webp){.diagram fig-alt="A permission spectrum. Manual: you approve every non-read action, which leads to prompt fatigue. Auto, the default: a classifier blocks risky actions. Bypass: approves everything your deny and ask rules don't cover; disposable containers only. Below: deny rules hold in every mode."}
 
 ::: {.card-blue .card-compact}
 **Tune, don't toggle** · `Shift+Tab` cycles modes. If auto keeps blocking routine work, describe your trusted infrastructure in `autoMode`; if manual asks too often, `/fewer-permission-prompts` builds an allowlist.
@@ -459,7 +459,7 @@ Sources: [Permission modes](https://code.claude.com/docs/en/permission-modes) ·
 :::
 
 ::: {.notes}
-Manual approval sounds safe, but after the tenth prompt people approve without reading. Bypass approves everything that is not denied, which belongs only in a disposable container. Auto mode sits between them and is the default. If it repeatedly blocks something routine in your setup, configure it rather than switching modes. And remember that auto mode is a model's judgement: your never rules still belong in deny rules or hooks.
+Manual approval sounds safe, but after the tenth prompt people approve without reading. Bypass approves almost everything your deny and ask rules don't cover, which belongs only in a disposable container. Auto mode sits between them and is the default. If it repeatedly blocks something routine in your setup, configure it rather than switching modes. And remember that auto mode is a model's judgement: your never rules still belong in deny rules or hooks.
 :::
 
 ## Effort, not "think harder" {data-eyebrow="Part 4 · Defaults"}
@@ -470,7 +470,7 @@ Manual approval sounds safe, but after the tenth prompt people approve without r
 
 ::: {.column width="50%"}
 ::: {.card-green .card-compact}
-**Change it** · `/effort high` for the session; put `ultrathink` in one prompt for a single hard question.
+**Change it** · `/effort high` saves a new default for that model. For this session only, open `/effort` and press `s`; for one hard question, put `ultrathink` in the prompt.
 :::
 :::
 
@@ -483,11 +483,11 @@ Manual approval sounds safe, but after the tenth prompt people approve without r
 ::::
 
 ::: {.source}
-Source: [Best practices: change the model and effort](https://code.claude.com/docs/en/best-practices#change-the-model-and-effort)
+Sources: [Best practices: change the model and effort](https://code.claude.com/docs/en/best-practices#change-the-model-and-effort) · [Adjust effort level](https://code.claude.com/docs/en/model-config#adjust-effort-level)
 :::
 
 ::: {.notes}
-Effort is the main control for how long Claude thinks. Medium is plenty for everyday work. Raise it when success depends on cases that are easy to miss, lower it when you are iterating quickly and reviewing each step anyway, and save max for hard problems Claude works on alone. Prompt phrases like "think harder" are ordinary text, not switches.
+Effort is the main control for how long Claude thinks. Medium is plenty for everyday work. Raise it when success depends on cases that are easy to miss, lower it when you are iterating quickly and reviewing each step anyway, and save max for hard problems Claude works on alone. Typing a level after the effort command saves it as your default for that model, so a raise meant for one task keeps costing you later. To change only the current session, open the effort slider and press S. Prompt phrases like "think harder" are ordinary text, not switches.
 :::
 
 ## Subagents buy speed and fresh eyes, not intelligence {data-eyebrow="Part 4 · Defaults"}
@@ -565,7 +565,7 @@ Configuration handles the predictable. For everything else, there are a few cont
 
 ## Three controls worth knowing by heart {data-eyebrow="Part 5 · Steer"}
 
-![](media/diag-11-steer.webp){.diagram fig-alt="A sequence of escalating controls. Watch the first minute. If Claude drifts, press Esc to stop, keep the work, and redirect. If it took a wrong turn, press Esc twice to rewind code and conversation. If it is still wrong, run /clear and write one better prompt instead of a third fix. Note: checkpoints track Claude's file edits, not changes made by Bash commands; keep using git."}
+![](media/diag-11-steer.webp){.diagram fig-alt="A sequence of escalating controls. Watch the first minute. If Claude drifts, press Esc to stop, keep the work, and redirect. If it took a wrong turn, press Esc twice to rewind code and conversation. If it is still wrong, run /clear and write one better prompt instead of a third fix. Note: rewind can't restore files that only Bash commands or most subagents changed; keep using git."}
 
 ::: {.card-amber .card-compact}
 **Two corrections, then reset** · a third correction adds to a conversation that already contains two failed attempts. `/clear` plus one prompt that folds in what you learned works better almost every time.
@@ -576,7 +576,7 @@ Sources: [Best practices: steer the session](https://code.claude.com/docs/en/bes
 :::
 
 ::: {.notes}
-Watch the first minute. Escape stops Claude mid-action and keeps everything so far. Pressing Escape twice opens the rewind menu, which can roll back the code, the conversation, or both, so it is cheap to try the bolder approach first. And after two failed corrections, clear the session and write one better prompt. Checkpoints do not cover files changed only by shell commands, so keep using git.
+Watch the first minute. Escape stops Claude mid-action and keeps everything so far. Pressing Escape twice on an empty prompt opens the rewind menu, which can roll back the code, the conversation, or both, so it is cheap to try the bolder approach first. And after two failed corrections, clear the session and write one better prompt. Checkpoints do not cover files changed only by shell commands, or most edits made by subagents, so keep using git.
 :::
 
 # Let Claude run without you {data-eyebrow="Part 6"}

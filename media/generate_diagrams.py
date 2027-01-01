@@ -243,7 +243,7 @@ def make_permissions():
     pts = [
         (1.8, GRY, 'Manual', 'you approve every\nnon-read action'),
         (6.0, GRN, 'Auto  (default)', 'a classifier blocks\nrisky actions'),
-        (10.2, RED, 'Bypass', 'approves everything\nnot denied'),
+        (10.2, RED, 'Bypass', 'approves what deny and\nask rules don\'t cover'),
     ]
     for x, col, head, sub in pts:
         ax.add_patch(plt.Circle((x, 2.9), 0.17, facecolor=FILL[col], edgecolor=col,
@@ -253,7 +253,7 @@ def make_permissions():
         lbl(ax, x, 2.15, sub, fs=15)
     lbl(ax, 1.8, 1.4, 'prompt fatigue: you stop reading', fs=14, col='#A83A2E')
     lbl(ax, 10.2, 1.4, 'disposable containers only', fs=14, col='#A83A2E')
-    box(ax, 6.0, 0.55, 10.8, 0.6, BLU, 'Deny rules and the sandbox hold in every mode', fs=17)
+    box(ax, 6.0, 0.55, 10.8, 0.6, BLU, 'Deny rules hold in every mode', fs=17)
     save(fig, 'diag-08-permissions.webp')
 
 
@@ -319,7 +319,7 @@ def make_steer():
     lbl(ax, 3.05, y + 0.85, 'drifts?', fs=14)
     lbl(ax, 6.1, y + 0.85, 'wrong turn?', fs=14)
     lbl(ax, 9.1, y + 0.85, 'still wrong?', fs=14)
-    lbl(ax, 6.0, 0.55, 'Checkpoints track Claude\'s file edits, not changes made by Bash commands; keep using git.', fs=14)
+    lbl(ax, 6.0, 0.55, 'Rewind can\'t restore files that only Bash commands or most subagents changed; keep using git.', fs=14)
     save(fig, 'diag-11-steer.webp')
 
 
