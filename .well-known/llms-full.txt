@@ -6,8 +6,8 @@ Canonical URL: https://www.indrapatil.com/effective-claude-code-usage/
 Source: https://github.com/IndrajeetPatil/effective-claude-code-usage/
 License: CC0 1.0 Universal
 Publication date: 2026-06-20
-Last reviewed: 2026-11-22
-Claude Code version reviewed: 2.1.330
+Last reviewed: 2027-01-01
+Claude Code version reviewed: 2.1.358
 Language: English
 
 ## Summary
@@ -32,12 +32,12 @@ Visual illustrations of the agentic loop and of when features load into context 
 - When unsure what you want, ask Claude to interview you and write SPEC.md, build from it in a fresh session, and review the diff against it.
 - Give Claude something that returns pass or fail. Choose its strictness: in the prompt, with `/goal`, or with a Stop hook that exits with code 2. Ask for evidence, run `/verify`, and use a fresh reviewer such as `/code-review` or a subagent that checks the diff against the spec and reports correctness gaps. A Stop hook gives up after eight blocked stops in a row, so keep required CI as the final gate.
 - Prompts, CLAUDE.md, skills, and the auto mode classifier are guidance; hooks, deny rules, the strict sandbox, and managed settings are enforcement. Move only rules that must never bend into enforcement. A `PreToolUse` guard that crashes or times out lets the tool run unless it sets `"onFailure": "block"`.
-- Deny rules hold in every permission mode but match tool calls, not intent; pair them with the sandbox for security.
+- Deny rules hold in every permission mode but match tool calls, not intent. The sandbox in strict mode catches accidental access by scripts, but it is not a security boundary; use a container or VM for untrusted code.
 - Manual mode causes prompt fatigue and bypass mode belongs in disposable containers; tune auto mode instead of switching.
-- Use effort levels (`/effort`, `ultrathink`) rather than "think harder" phrasing.
+- Use effort levels rather than "think harder" phrasing. `/effort high` saves a new default for that model; press `s` in the `/effort` slider to change only the current session, or put `ultrathink` in one prompt.
 - Subagents buy parallelism, quieter context, and fresh review, not better answers by themselves; they cost tokens.
 - `/clear` between unrelated tasks, `/compact` with a focus, and `/usage` to see where spend went.
-- Watch the first minute; use Esc, Esc Esc (rewind), and `/clear` after two failed corrections. Checkpoints do not track Bash changes, so keep using git.
+- Watch the first minute; use Esc, Esc Esc (rewind), and `/clear` after two failed corrections. Rewind cannot restore files that only Bash commands or most subagents changed, so keep using git.
 - Before an unattended run, answer five questions: what done looks like, how it checks, what it may touch, what stops it, and who signs off. Use `claude -p` with `--allowedTools`, `--permission-mode dontAsk`, and `--max-turns`, allow the test command, and commit only when it passes. `--bare` skips hooks, skills, MCP servers, and `CLAUDE.md`, so the check must live in the prompt.
 - Give parallel sessions separate worktrees (`claude -w`), with `.worktreeinclude` for small gitignored files.
 - Stop managing context aggressively, adding IMPORTANT in capitals, delegating for a better answer, and writing "think hard".

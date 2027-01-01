@@ -4,7 +4,7 @@
 
 The talk is organised around the four reasons a Claude Code session usually goes wrong, and the fix for each: tell Claude what it can't see, give it a check to run, enforce the rules that can't have exceptions, and change a default only when it costs too much. It then covers steering a session (Esc, rewind, `/clear`), unattended runs with `claude -p` and Git worktrees, and advice that current models have made unnecessary.
 
-Reviewed against Claude Code v2.1.330 on 22 November 2026. Command availability depends on the installed version and configuration.
+Reviewed against Claude Code v2.1.358 on 1 January 2027. Command availability depends on the installed version and configuration.
 
 ## Primary URL
 
